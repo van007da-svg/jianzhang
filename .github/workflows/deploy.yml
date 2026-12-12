@@ -14,7 +14,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,22 +26,22 @@ jobs:
       - name: Diagnose Supabase Auth from deployment runner
         env:
           SUPABASE_URL: https://fezkqljygnpauekjqxhw.supabase.co
-          SUPABASE_KEY: sb_publishable_FFtPDrFJdLkSbCNpK7mJeQ_5kUcssjz
+          SUPABASE_KEY: \${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set +e
           echo '--- Auth settings endpoint ---'
-          curl --silent --show-error --max-time 20 --output /tmp/auth-body.txt --write-out 'HTTP_STATUS=%{http_code} DNS=%{time_namelookup}s CONNECT=%{time_connect}s TLS=%{time_appconnect}s TOTAL=%{time_total}s\\n' \\
-            "$SUPABASE_URL/auth/v1/settings" \\
-            -H "apikey: $SUPABASE_KEY" \\
+          curl --silent --show-error --max-time 20 --output /tmp/auth-body.txt --write-out 'HTTP_STATUS=%{http_code} DNS=%{time_namelookup}s CONNECT=%{time_connect}s TLS=%{time_appconnect}s TOTAL=%{time_total}s\n' \
+            "$SUPABASE_URL/auth/v1/settings" \
+            -H "apikey: $SUPABASE_KEY" \
             -H "Authorization: Bearer $SUPABASE_KEY"
           rc=$?
           echo "CURL_EXIT=$rc"
           head -c 1500 /tmp/auth-body.txt 2>/dev/null || true
           echo
           echo '--- Auth health endpoint ---'
-          curl --silent --show-error --max-time 20 --output /tmp/health-body.txt --write-out 'HTTP_STATUS=%{http_code} TOTAL=%{time_total}s\\n' \\
-            "$SUPABASE_URL/auth/v1/health" \\
-            -H "apikey: $SUPABASE_KEY" \\
+          curl --silent --show-error --max-time 20 --output /tmp/health-body.txt --write-out 'HTTP_STATUS=%{http_code} TOTAL=%{time_total}s\n' \
+            "$SUPABASE_URL/auth/v1/health" \
+            -H "apikey: $SUPABASE_KEY" \
             -H "Authorization: Bearer $SUPABASE_KEY"
           rc=$?
           echo "CURL_EXIT=$rc"
