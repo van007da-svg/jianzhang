@@ -59,6 +59,8 @@ jobs:
           head -c 1000 /tmp/health-body.txt 2>/dev/null || true
           echo
       - name: Check family database tables
+        env:
+          SUPABASE_URL: https://fezkqljygnpauekjqxhw.supabase.co
         run: |
           set +e
           SUPABASE_KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_]*' family/index.html | head -n 1)
