@@ -58,6 +58,19 @@ jobs:
           echo "CURL_EXIT=$rc"
           head -c 1000 /tmp/health-body.txt 2>/dev/null || true
           echo
+      - name: Check family database tables
+        run: |
+          set +e
+          SUPABASE_KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_]*' family/index.html | head -n 1)
+          for table in family_transactions family_settings; do
+            echo "--- Checking $table ---"
+            curl --silent --show-error --max-time 20 --output "/tmp/$table.txt" --write-out 'HTTP_STATUS=%{http_code}\n' \
+              "$SUPABASE_URL/rest/v1/$table?select=*&limit=1" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_KEY"
+            head -c 1200 "/tmp/$table.txt" 2>/dev/null || true
+            echo
+          done
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
