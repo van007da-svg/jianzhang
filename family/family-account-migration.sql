@@ -55,7 +55,7 @@ create policy family_transactions_insert_family on public.family_transactions
 drop policy if exists family_transactions_update_family on public.family_transactions;
 create policy family_transactions_update_family on public.family_transactions
   for update to authenticated using (public.is_family_member(family_id))
-  with check (user_id = auth.uid() and public.is_family_member(family_id));
+  with check (public.is_family_member(family_id));
 drop policy if exists family_transactions_delete_family on public.family_transactions;
 create policy family_transactions_delete_family on public.family_transactions
   for delete to authenticated using (public.is_family_member(family_id));
@@ -120,6 +120,9 @@ begin
 end;
 $$;
 
+revoke all on function public.is_family_member(uuid) from public, anon;
+revoke all on function public.create_family_account(text,text) from public, anon;
+revoke all on function public.join_family_account(text,text) from public, anon;
 grant execute on function public.is_family_member(uuid) to authenticated;
 grant execute on function public.create_family_account(text,text) to authenticated;
 grant execute on function public.join_family_account(text,text) to authenticated;
@@ -144,4 +147,5 @@ as $$
   where m.user_id = auth.uid()
   limit 1;
 $$;
+revoke all on function public.get_my_family_account() from public, anon;
 grant execute on function public.get_my_family_account() to authenticated;
