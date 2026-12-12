@@ -126,3 +126,22 @@ grant execute on function public.join_family_account(text,text) to authenticated
 grant select on public.family_members to authenticated;
 grant select,insert,update,delete on public.family_transactions to authenticated;
 grant select,insert,update on public.family_settings to authenticated;
+
+create or replace function public.get_my_family_account()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'family_id', a.id,
+    'family_code', a.code,
+    'family_name', a.family_name
+  )
+  from public.family_members m
+  join public.family_accounts a on a.id = m.family_id
+  where m.user_id = auth.uid()
+  limit 1;
+$$;
+grant execute on function public.get_my_family_account() to authenticated;
