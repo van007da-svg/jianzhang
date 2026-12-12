@@ -19,16 +19,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Checkout family app
-        uses: actions/checkout@v4
-        with:
-          ref: family-app-v1
-          path: family-source
-      - name: Add family app without changing legacy files
-        run: |
-          mkdir -p family
-          cp -R family-source/family/. family/
-          rm -rf family-source
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
