@@ -1,3 +1,3 @@
-# Database initialization check
+# Deployment trigger
 
-Family app signup now explicitly redirects email confirmation to the deployed family app URL.
+Family-code/password authentication UI and migration were updated on family-app-v1. Rebuild the Pages artifact to publish the new family app.
