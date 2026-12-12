@@ -5,7 +5,6 @@ const config: CapacitorConfig = {
   appName: '简账家庭版',
   webDir: 'www',
   bundledWebRuntime: false,
-  server: { androidScheme: 'https' },
   ios: { contentInset: 'automatic' },
 };
 
