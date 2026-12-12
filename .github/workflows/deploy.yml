@@ -23,6 +23,30 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Diagnose Supabase Auth from deployment runner
+        env:
+          SUPABASE_URL: https://fezkqljygnpauekjqxhw.supabase.co
+          SUPABASE_KEY: sb_publishable_FFtPDrFJdLkSbCNpK7mJeQ_5kUcssjz
+        run: |
+          set +e
+          echo '--- Auth settings endpoint ---'
+          curl --silent --show-error --max-time 20 --output /tmp/auth-body.txt --write-out 'HTTP_STATUS=%{http_code} DNS=%{time_namelookup}s CONNECT=%{time_connect}s TLS=%{time_appconnect}s TOTAL=%{time_total}s\\n' \\
+            "$SUPABASE_URL/auth/v1/settings" \\
+            -H "apikey: $SUPABASE_KEY" \\
+            -H "Authorization: Bearer $SUPABASE_KEY"
+          rc=$?
+          echo "CURL_EXIT=$rc"
+          head -c 1500 /tmp/auth-body.txt 2>/dev/null || true
+          echo
+          echo '--- Auth health endpoint ---'
+          curl --silent --show-error --max-time 20 --output /tmp/health-body.txt --write-out 'HTTP_STATUS=%{http_code} TOTAL=%{time_total}s\\n' \\
+            "$SUPABASE_URL/auth/v1/health" \\
+            -H "apikey: $SUPABASE_KEY" \\
+            -H "Authorization: Bearer $SUPABASE_KEY"
+          rc=$?
+          echo "CURL_EXIT=$rc"
+          head -c 1000 /tmp/health-body.txt 2>/dev/null || true
+          echo
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
