@@ -1,3 +1,3 @@
 # Database initialization check
 
-The family database schema was initialized by the project owner. This marker triggers a read-only verification of the family tables during deployment.
+Family cloud refresh behavior updated on the family-app-v1 branch. Main deployment assembles that branch into /family without altering legacy data.
