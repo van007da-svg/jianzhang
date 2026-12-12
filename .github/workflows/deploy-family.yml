@@ -1,9 +1,8 @@
 name: Deploy Jianzhang Family App
 on:
   push:
-    branches: [family-app-v1]
+    branches: [main]
     paths:
-      - 'family/**'
       - '.github/workflows/deploy-family.yml'
   workflow_dispatch:
 permissions:
@@ -12,7 +11,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     environment:
@@ -20,13 +19,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout main site
         uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Checkout family app
+        uses: actions/checkout@v4
+        with:
+          ref: family-app-v1
+          path: family-source
+      - name: Assemble site with isolated family app
+        run: |
+          mkdir -p family
+          cp -R family-source/family/. family/
+          rm -rf family-source
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload site
+      - name: Upload combined site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
