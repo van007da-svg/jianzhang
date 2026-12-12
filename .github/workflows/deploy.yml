@@ -29,6 +29,7 @@ jobs:
           SUPABASE_KEY: \${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set +e
+          SUPABASE_KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_]*' index.html | head -n 1)
           echo '--- Auth settings endpoint ---'
           curl --silent --show-error --max-time 20 --output /tmp/auth-body.txt --write-out 'HTTP_STATUS=%{http_code} DNS=%{time_namelookup}s CONNECT=%{time_connect}s TLS=%{time_appconnect}s TOTAL=%{time_total}s\n' \
             "$SUPABASE_URL/auth/v1/settings" \
